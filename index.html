@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Undangan Pernikahan Alfita & Yefi</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #1a1a1a;
+      font-family: Arial, sans-serif;
+      scroll-behavior: smooth;
+      overflow: hidden; /* Mengunci scroll sebelum tombol Buka Undangan diklik */
+    }
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      position: relative;
+      background: #000;
+    }
+
+    /* SLIDE 1 SEBAGAI COVER PENUTUP (OVERLAY) */
+    .cover-overlay {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 600px;
+      height: 100dvh;
+      background: #000;
+      z-index: 2000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.7s ease, visibility 0.7s ease;
+    }
+    .cover-overlay.opened {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .cover-overlay video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ISI UNDANGAN (SLIDE 2 - 9) */
+    .main-content {
+      display: none; /* Disembunyikan sampai tombol Buka Undangan diklik */
+    }
+    .slide {
+      position: relative;
+      width: 100%;
+    }
+    .slide video {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* KOTAK NAMA TAMU DI SLIDE 1 */
+    .guest-box {
+      position: absolute;
+      bottom: 18%; 
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      background: rgba(255, 255, 255, 0.85);
+      padding: 10px 15px;
+      border-radius: 8px;
+      text-align: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+      z-index: 10;
+    }
+    .guest-title {
+      font-size: 0.75rem;
+      color: #555;
+      margin: 0 0 3px 0;
+    }
+    .guest-name {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #333;
+      margin: 0;
+    }
+
+    /* TOMBOL BUKA UNDANGAN */
+    .open-btn {
+      position: absolute;
+      bottom: 6%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #d4af37;
+      color: #fff;
+      border: none;
+      padding: 12px 28px;
+      font-size: 1rem;
+      font-weight: bold;
+      border-radius: 30px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      z-index: 10;
+      transition: 0.3s;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+    .open-btn:hover {
+      background: #b5932b;
+      transform: translateX(-50%) scale(1.05);
+    }
+
+    /* POSISI TENGAH UNTUK SLIDE 8 */
+    .slide-center-content {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      pointer-events: none;
+      gap: 15px;
+      padding: 15px;
+      box-sizing: border-box;
+    }
+
+    /* 0. KOTAK HITUNGAN MUNDUR (COUNTDOWN) DI SLIDE 8 */
+    .countdown-box {
+      pointer-events: auto;
+      width: 88%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 10px 12px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      text-align: center;
+      border: 1px solid #d4af37;
+    }
+    .countdown-title {
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: #4a0e17;
+      margin: 0 0 6px 0;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .countdown-grid {
+      display: flex;
+      justify-content: space-around;
+      gap: 6px;
+    }
+    .time-item {
+      background: #4a0e17;
+      color: #fff;
+      padding: 6px 4px;
+      border-radius: 8px;
+      flex: 1;
+      border: 1px solid #d4af37;
+    }
+    .time-number {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: #f3d060;
+      display: block;
+      line-height: 1.1;
+    }
+    .time-label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    /* 1. KOTAK UCAPAN & RSVP LANGSUNG DI SLIDE 8 */
+    .wishes-box {
+      pointer-events: auto;
+      width: 88%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.95);
+      padding: 12px 15px;
+      border-radius: 12px;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+      text-align: left;
+    }
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: #4a0e17;
+      margin: 0 0 6px 0;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    .wishes-box input, .wishes-box select, .wishes-box textarea {
+      width: 100%;
+      padding: 6px;
+      margin-bottom: 5px;
+      border: 1px solid #ccc;
+      border-radius: 5px;
+      box-sizing: border-box;
+      font-size: 0.8rem;
+    }
+    .submit-btn {
+      background: #4a0e17;
+      color: #fff;
+      border: none;
+      width: 100%;
+      padding: 7px;
+      border-radius: 5px;
+      font-weight: bold;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+    .submit-btn:hover {
+      background: #2b0a0f;
+    }
+    .wishes-list {
+      max-height: 60px;
+      overflow-y: auto;
+      margin-top: 6px;
+      font-size: 0.75rem;
+      border-top: 1px solid #ddd;
+      padding-top: 4px;
+    }
+    .wish-item {
+      margin-bottom: 4px;
+      border-bottom: 1px dashed #eee;
+      padding-bottom: 2px;
+    }
+
+    /* 2. TOMBOL KADO & REKENING DI SLIDE 8 */
+    .show-gift-btn {
+      pointer-events: auto;
+      background: #d4af37;
+      color: #fff;
+      border: none;
+      padding: 10px 22px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      border-radius: 25px;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+      transition: 0.3s;
+      letter-spacing: 0.5px;
+    }
+    .show-gift-btn:hover {
+      background: #b5932b;
+      transform: scale(1.05);
+    }
+
+    /* POPUP MODAL KHUSUS KADO & REKENING SAJA */
+    .gift-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.75);
+      z-index: 3000;
+      align-items: center;
+      justify-content: center;
+    }
+    .gift-box {
+      width: 82%;
+      max-width: 420px;
+      max-height: 80vh;
+      background: rgba(255, 255, 255, 0.98);
+      padding: 18px;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      overflow-y: auto;
+      position: relative;
+    }
+    .close-gift-btn {
+      position: absolute;
+      top: 10px;
+      right: 12px;
+      background: none;
+      border: none;
+      font-size: 1.2rem;
+      font-weight: bold;
+      color: #888;
+      cursor: pointer;
+    }
+    .bank-card {
+      background: #fdfaf0;
+      border: 1px solid #d4af37;
+      padding: 8px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      text-align: left;
+    }
+    .bank-name {
+      font-weight: bold;
+      color: #4a0e17;
+      font-size: 0.85rem;
+    }
+    .rek-number {
+      font-size: 0.85rem;
+      color: #333;
+      font-family: monospace;
+      margin: 2px 0;
+    }
+    .rek-owner {
+      font-size: 0.7rem;
+      color: #666;
+      margin-bottom: 4px;
+    }
+    .copy-btn {
+      background: #d4af37;
+      color: #fff;
+      border: none;
+      padding: 3px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 0.7rem;
+      font-weight: bold;
+    }
+    .copy-btn:hover {
+      background: #b5932b;
+    }
+    .address-section {
+      margin-top: 8px;
+      border-top: 1px dashed #ccc;
+      padding-top: 6px;
+      text-align: left;
+    }
+    .address-title {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #4a0e17;
+      margin-bottom: 2px;
+      text-align: center;
+    }
+    .address-text {
+      font-size: 0.7rem;
+      color: #444;
+      line-height: 1.3;
+      text-align: center;
+    }
+
+    /* TOMBOL KONTROL MUSIK MELAYANG */
+    .music-btn {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      width: 45px;
+      height: 45px;
+      background: #d4af37;
+      color: #fff;
+      border: 2px solid #fff;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      z-index: 2500;
+    }
+    @keyframes putar {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .music-btn.playing {
+      animation: putar 3s linear infinite;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- AUDIO MUSIK -->
+  <audio id="bg-music" src="music.mp3" loop></audio>
+  <button id="music-control" class="music-btn" onclick="toggleMusic()">🎵</button>
+
+  <!-- POPUP MODAL KHUSUS KADO & REKENING -->
+  <div class="gift-modal" id="giftModal">
+    <div class="gift-box">
+      <button class="close-gift-btn" onclick="tutupGift()">✕</button>
+      <div class="section-title" style="margin-bottom: 10px;">Kado Digital & Rekening</div>
+      
+      <!-- Rekening 1 -->
+      <div class="bank-card">
+        <div class="bank-name">Bank Danamon</div>
+        <div class="rek-number" id="rek1">003685133674</div>
+        <div class="rek-owner">a.n. YEFI SUANDA</div>
+        <button class="copy-btn" onclick="copyRekening('rek1')">📋 Salin</button>
+      </div>
+
+      <!-- Rekening 2 -->
+      <div class="bank-card">
+        <div class="bank-name">Bank Mandiri</div>
+        <div class="rek-number" id="rek2">1330035098995</div>
+        <div class="rek-owner">a.n. ALFITA NURUL IKHSANI</div>
+        <button class="copy-btn" onclick="copyRekening('rek2')">📋 Salin</button>
+      </div>
+
+      <!-- Alamat Kado Fisik -->
+      <div class="address-section">
+        <div class="address-title">Kirim Kado Fisik</div>
+        <div class="address-text">
+          Bagi sanak saudara yang ingin mengirimkan kado fisik:<br>
+          <strong>Kp.Pasirnangka RT.06 RW.06 Desa Cikopomayak Kecamatan Jasinga Kab. Bogor</strong><br>
+          (No. HP Penerima: +62 831-3781-1418 a.n Alfita)
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIDE 1: COVER PENUTUP (HILANG SETELAH DIKLIK) -->
+  <div class="cover-overlay" id="slide1-cover">
+    <video id="cover-video" src="slide1.mp4" autoplay loop muted playsinline></video>
+    <div class="guest-box">
+      <p class="guest-title">Kepada Yth. Bapak/Ibu/Saudara/i:</p>
+      <h2 id="nama-tamu" class="guest-name">Tamu Undangan</h2>
+    </div>
+    <button class="open-btn" onclick="bukaUndangan()">✉ Buka Undangan</button>
+  </div>
+
+  <!-- ISI UNDANGAN (SLIDE 2 - 9) -->
+  <div class="container main-content" id="isi-undangan">
+
+    <!-- SLIDE 2 - 7 -->
+    <div class="slide" id="slide2"><video class="anim-video" src="slide2.mp4" muted playsinline></video></div>
+    <div class="slide" id="slide3"><video class="anim-video" src="slide3.mp4" muted playsinline></video></div>
+    <div class="slide" id="slide4"><video class="anim-video" src="slide4.mp4" muted playsinline></video></div>
+    <div class="slide" id="slide5"><video class="anim-video" src="slide5.mp4" muted playsinline></video></div>
+    <div class="slide" id="slide6"><video class="anim-video" src="slide6.mp4" muted playsinline></video></div>
+    <div class="slide" id="slide7"><video class="anim-video" src="slide7.mp4" muted playsinline></video></div>
+
+    <!-- SLIDE 8: HITUNGAN MUNDUR, FORM UCAPAN & TOMBOL KADO -->
+    <div class="slide" id="slide8">
+      <video class="anim-video" src="slide8.mp4" muted playsinline></video>
+      
+      <div class="slide-center-content">
+        <!-- 0. Pengingat Hitungan Mundur -->
+        <div class="countdown-box">
+          <div class="countdown-title">Menuju Hari Bahagia</div>
+          <div class="countdown-grid" id="countdown">
+            <div class="time-item"><span class="time-number" id="days">00</span><span class="time-label">Hari</span></div>
+            <div class="time-item"><span class="time-number" id="hours">00</span><span class="time-label">Jam</span></div>
+            <div class="time-item"><span class="time-number" id="minutes">00</span><span class="time-label">Menit</span></div>
+            <div class="time-item"><span class="time-number" id="seconds">00</span><span class="time-label">Detik</span></div>
+          </div>
+        </div>
+
+        <!-- 1. Form Ucapan & Doa -->
+        <div class="wishes-box">
+          <div class="section-title">Kirim Ucapan & Doa</div>
+          <input type="text" id="pengirim" placeholder="Nama Anda">
+          <select id="konfirmasi">
+            <option value="Hadir">Hadir</option>
+            <option value="Berhalangan Hadir">Berhalangan Hadir</option>
+          </select>
+          <textarea id="pesan" rows="2" placeholder="Tulis ucapan & doa restu..."></textarea>
+          <button class="submit-btn" onclick="kirimUcapan()">Kirim Ucapan</button>
+
+          <div class="wishes-list" id="daftar-ucapan">
+            <div class="wish-item">Memuat ucapan...</div>
+          </div>
+        </div>
+
+        <!-- 2. Tombol Kado Digital & Rekening -->
+        <button class="show-gift-btn" onclick="bukaGift()">🎁 TANDA KASIH</button>
+      </div>
+    </div>
+
+    <!-- SLIDE 9: PENUTUP -->
+    <div class="slide" id="slide9">
+      <video class="anim-video" src="slide9.mp4" muted playsinline></video>
+    </div>
+
+  </div>
+
+  <script>
+    // URL Google Apps Script Real-Time
+    const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyvFE30sZ6xLFJNJFS4cwQdEci1326L9AvSF-EY8EH9_18l9krP2pNs7RqNqgWh8hR2/exec';
+
+    // =========================================================================
+    // PENGATURAN HITUNGAN MUNDUR
+    // =========================================================================
+    const targetDate = new Date("Dec 20, 2026 10:00:00").getTime();
+
+    const countdownInterval = setInterval(function() {
+      const now = new Date().getTime();
+      const distance = targetDate - now;
+
+      if (distance < 0) {
+        clearInterval(countdownInterval);
+        document.getElementById("countdown").innerHTML = "<div style='color:#4a0e17; font-weight:bold; font-size:0.9rem; padding:5px;'>Acara Sedang Berlangsung / Telah Selesai</div>";
+        return;
+      }
+
+      const days = Math.floor(distance / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+
+      document.getElementById("days").innerText = days < 10 ? "0" + days : days;
+      document.getElementById("hours").innerText = hours < 10 ? "0" + hours : hours;
+      document.getElementById("minutes").innerText = minutes < 10 ? "0" + minutes : minutes;
+      document.getElementById("seconds").innerText = seconds < 10 ? "0" + seconds : seconds;
+    }, 1000);
+
+    // 1. Ambil nama tamu dari link URL (?to=Nama+Tamu)
+    const urlParams = new URLSearchParams(window.location.search);
+    const nama = urlParams.get('to');
+    if (nama) {
+      document.getElementById('nama-tamu').innerText = nama.replace(/\+/g, ' ');
+    }
+
+    const music = document.getElementById('bg-music');
+    const musicBtn = document.getElementById('music-control');
+
+    function bukaUndangan() {
+      const cover = document.getElementById('slide1-cover');
+      const coverVideo = document.getElementById('cover-video');
+      const isiUndangan = document.getElementById('isi-undangan');
+
+      // Tampilkan isi undangan (Slide 2 - 9) dan aktifkan scroll
+      isiUndangan.style.display = 'block';
+      document.body.style.overflow = 'auto';
+      window.scrollTo(0, 0);
+
+      // Hilangkan Slide 1 (Cover) dan hentikan videonya
+      cover.classList.add('opened');
+      setTimeout(() => {
+        coverVideo.pause();
+        cover.style.display = 'none';
+      }, 700);
+
+      // Putar video Slide 2 langsung
+      const slide2Video = document.querySelector('#slide2 video');
+      if (slide2Video) {
+        slide2Video.currentTime = 0;
+        slide2Video.play().catch(e => console.log(e));
+      }
+
+      // Putar musik latar
+      music.play().then(() => {
+        musicBtn.classList.add("playing");
+        musicBtn.style.display = "flex";
+      }).catch(error => console.log("Audio diblokir browser:", error));
+    }
+
+    function toggleMusic() {
+      if (music.paused) {
+        music.play();
+        musicBtn.classList.add("playing");
+        musicBtn.innerText = "🎵";
+      } else {
+        music.pause();
+        musicBtn.classList.remove("playing");
+        musicBtn.innerText = "🔇";
+      }
+    }
+
+    function bukaGift() {
+      document.getElementById('giftModal').style.display = 'flex';
+    }
+    function tutupGift() {
+      document.getElementById('giftModal').style.display = 'none';
+    }
+
+    function copyRekening(elementId) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        alert("Nomor rekening berhasil disalin: " + text);
+      });
+    }
+
+    // 2. Fungsi Kirim Ucapan ke Google Sheet
+    function kirimUcapan() {
+      const pengirim = document.getElementById('pengirim').value.trim();
+      const konfirmasi = document.getElementById('konfirmasi').value;
+      const pesan = document.getElementById('pesan').value.trim();
+
+      if (!pengirim || !pesan) {
+        alert("Mohon isi nama dan pesan terlebih dahulu!");
+        return;
+      }
+
+      const submitBtn = document.querySelector('.submit-btn');
+      submitBtn.innerText = "Mengirim...";
+      submitBtn.disabled = true;
+
+      const data = {
+        nama: pengirim,
+        konfirmasi: konfirmasi,
+        pesan: pesan
+      };
+
+      fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      })
+      .then(() => {
+        alert("Terima kasih, ucapan & doa Anda berhasil dikirim!");
+        document.getElementById('pengirim').value = '';
+        document.getElementById('pesan').value = '';
+        submitBtn.innerText = "Kirim Ucapan";
+        submitBtn.disabled = false;
+        muatUcapan();
+      })
+      .catch(error => {
+        console.error('Error:', error);
+        alert("Gagal mengirim ucapan, silahkan coba lagi.");
+        submitBtn.innerText = "Kirim Ucapan";
+        submitBtn.disabled = false;
+      });
+    }
+
+    // 3. Fungsi untuk Menampilkan Ucapan Secara Real-Time dari Google Sheet
+    function muatUcapan() {
+      fetch(SCRIPT_URL)
+        .then(response => response.json())
+        .then(data => {
+          const list = document.getElementById('daftar-ucapan');
+          list.innerHTML = "";
+          
+          if(data.length === 0) {
+            list.innerHTML = `<div class="wish-item">Belum ada ucapan. Jadilah yang pertama!</div>`;
+            return;
+          }
+
+          data.reverse().forEach(item => {
+            const newItem = document.createElement('div');
+            newItem.className = 'wish-item';
+            newItem.innerHTML = `<strong>${item.nama}</strong> (${item.konfirmasi}):<br>${item.pesan}`;
+            list.appendChild(newItem);
+          });
+        })
+        .catch(error => console.log('Gagal memuat ucapan:', error));
+    }
+
+    // Jalankan saat halaman dibuka
+    document.addEventListener("DOMContentLoaded", function() {
+      muatUcapan();
+
+      const videos = document.querySelectorAll(".anim-video");
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          const video = entry.target;
+          if (entry.isIntersecting) {
+            video.currentTime = 0;
+            video.play();
+          } else {
+            video.pause();
+          }
+        });
+      }, { threshold: 0.5 });
+
+      videos.forEach(video => observer.observe(video));
+    });
+  </script>
+</body>
+</html>
